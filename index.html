@@ -613,8 +613,8 @@
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
-  <div id="preview-banner" class="hidden sticky top-0 z-[95] bg-amber-400 text-amber-950 text-center text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow">
-    PRÉVIA — dados de demonstração, nada é salvo na sua conta
+  <div id="preview-banner" class="hidden relative bg-amber-400 text-amber-950 text-center text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow">
+    PRÉVIA — conta demo local: nada é salvo na sua conta real nem no Firebase
   </div>
 
   <!-- ===================================================================== -->
@@ -626,7 +626,7 @@
   <!-- MODAL DE CONFIRMAÇÃO PERSONALIZADO (SUBSTITUI confirm())               -->
   <!-- ===================================================================== -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[85] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade max-h-[92dvh] overflow-y-auto custom-scroll">
       <h3 id="confirm-title" class="text-lg font-extrabold">Confirmar ação</h3>
       <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed"></p>
       <div class="mt-6 flex items-center justify-end gap-2">
@@ -660,6 +660,9 @@
   <!-- ===================================================================== -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100 dark:from-slate-950 dark:via-indigo-950/20 dark:to-slate-950">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl animate-fade">
+      <div class="flex justify-end mb-2">
+        <button id="auth-theme-btn" type="button" onclick="App.toggleTheme()" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Tema: <span id="auth-theme-label">Claro</span></button>
+      </div>
       <!-- Marca -->
       <div class="flex items-center justify-center gap-3 mb-6">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25">
@@ -672,9 +675,9 @@
       </div>
 
       <!-- Abas Entrar / Criar Conta -->
-      <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-6">
-        <button id="tab-btn-login" type="button" onclick="App.setAuthMode('login')" class="py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">Entrar</button>
-        <button id="tab-btn-register" type="button" onclick="App.setAuthMode('register')" class="py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition">Criar Conta</button>
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-6" role="tablist" aria-label="Entrar ou migrar conta antiga">
+        <button id="tab-btn-login" type="button" role="tab" aria-selected="true" aria-pressed="true" onclick="App.setAuthMode('login')" class="py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">Entrar</button>
+        <button id="tab-btn-register" type="button" role="tab" aria-selected="false" aria-pressed="false" onclick="App.setAuthMode('migrate')" class="py-2.5 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400 transition">Migrar conta antiga</button>
       </div>
 
       <!-- Formulário de Login/Cadastro -->
@@ -688,13 +691,20 @@
           <input id="auth-email" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
-          <label for="auth-password" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Senha (mínimo 4 caracteres)</label>
-          <input id="auth-password" type="password" required minlength="4" autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label id="auth-password-label" for="auth-password" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Senha da conta (Firebase Auth)</label>
+          <input id="auth-password" type="password" required autocomplete="current-password" placeholder="Sua senha" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p id="auth-migrate-help" class="hidden mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"><strong>Migração única, em 3 passos:</strong> 1) informe o mesmo e-mail da conta antiga; 2) digite a <strong>nova frase-senha forte</strong> (mínimo 12 caracteres, criada no Firebase Auth); 3) confirme a <strong>senha antiga do app</strong>. Seus dados são copiados e conferidos item a item antes de qualquer remoção do login antigo. Se algo divergir, nada é apagado e a migração é interrompida.</p>
+        </div>
+        <div id="auth-old-password-wrap" class="hidden">
+          <label for="auth-old-password" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Senha antiga do app (só para confirmar a migração)</label>
+          <input id="auth-old-password" type="password" autocomplete="current-password" placeholder="Senha numérica antiga" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition">Entrar na Minha Conta</button>
+        <button id="auth-forgot-btn" type="button" onclick="App.forgotPassword()" class="w-full text-center text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Esqueci minha senha</button>
       </form>
 
-      <!-- Divisor -->
+      <!-- Divisor + Demo (só prévia; em produção o bloco inteiro some) -->
+      <div id="demo-wrap">
       <div class="relative my-5">
         <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
         <div class="relative flex justify-center text-[11px]"><span class="px-2.5 bg-white dark:bg-slate-900 text-slate-400 font-medium">ou teste imediatamente</span></div>
@@ -703,8 +713,9 @@
       <!-- Conta Demo -->
       <button type="button" onclick="App.enterDemoAccount()" class="w-full py-3 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        Entrar na Conta Demo (Ícaro)
+        Conta Demo local (sem nuvem, só nesta prévia)
       </button>
+      </div>
 
       <!-- Indicador discreto de sincronização -->
       <div class="mt-5 flex items-center justify-center">
@@ -715,7 +726,7 @@
       </div>
 
       <p class="mt-4 text-center text-[11px] text-slate-400 leading-relaxed">
-        Sincronização em nuvem ativa com Firebase Firestore. Acesse sua conta no computador ou celular com o mesmo e-mail e senha.
+        Login protegido por Firebase Auth. Seus dados no Firestore só podem ser acessados pelo seu usuário autenticado.
       </p>
     </div>
   </div>
@@ -1250,9 +1261,9 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h4 class="text-sm font-extrabold">Agenda de Próximos Pagamentos</h4>
                 <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
-                  <button id="upc-filter-pending" type="button" onclick="App.setUpcomingFilter('pending')" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs">Pendentes</button>
-                  <button id="upc-filter-paid" type="button" onclick="App.setUpcomingFilter('paid')" class="px-3 py-1 rounded-lg text-slate-500">Pagos</button>
-                  <button id="upc-filter-all" type="button" onclick="App.setUpcomingFilter('all')" class="px-3 py-1 rounded-lg text-slate-500">Todos</button>
+                  <button id="upc-filter-pending" type="button" aria-pressed="true" onclick="App.setUpcomingFilter('pending')" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs">Pendentes</button>
+                  <button id="upc-filter-paid" type="button" aria-pressed="false" onclick="App.setUpcomingFilter('paid')" class="px-3 py-1 rounded-lg text-slate-500">Pagos</button>
+                  <button id="upc-filter-all" type="button" aria-pressed="false" onclick="App.setUpcomingFilter('all')" class="px-3 py-1 rounded-lg text-slate-500">Todos</button>
                 </div>
               </div>
               <div id="upcoming-list" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></div>
@@ -1512,7 +1523,7 @@
               <h4 class="text-sm font-extrabold">Trocar Senha da Conta</h4>
               <form id="settings-password-form" class="space-y-3">
                 <input id="settings-current-password" type="password" required autocomplete="current-password" placeholder="Senha atual" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-                <input id="settings-new-password" type="password" required minlength="4" autocomplete="new-password" placeholder="Nova senha (mínimo 4 caracteres)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input id="settings-new-password" type="password" required minlength="12" autocomplete="new-password" placeholder="Nova frase-senha forte (mínimo 12 caracteres)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Trocar Senha</button>
               </form>
             </div>
@@ -1547,7 +1558,7 @@
         <button data-mobile-tab="transactions" onclick="App.switchTab('transactions')" class="mobile-nav-item flex flex-col items-center justify-center py-1 text-[10px] font-bold">☰<span>Extrato</span></button>
         <button id="ux-nav-plus" type="button" aria-label="Novo lançamento" onclick="UIX.tap();App.openTxModal()">＋</button>
         <button data-mobile-tab="cards" onclick="App.switchTab('cards')" class="mobile-nav-item flex flex-col items-center justify-center py-1 text-[10px] font-bold">▭<span>Cartões</span></button>
-        <button type="button" onclick="App.toggleMobileSidebar(true)" class="mobile-nav-item flex flex-col items-center justify-center py-1 text-[10px] font-bold">•••<span>Mais</span></button>
+        <button id="mobile-nav-more" type="button" onclick="App.toggleMobileSidebar(true)" class="mobile-nav-item flex flex-col items-center justify-center py-1 text-[10px] font-bold">•••<span>Mais</span></button>
       </nav>
     </div>
   </div>
@@ -1556,7 +1567,7 @@
   <!-- MODAL: PAGAR FATURA DE CARTÃO (TOTAL OU PARCIAL)                      -->
   <!-- ===================================================================== -->
   <div id="pay-invoice-modal" class="hidden fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade space-y-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade space-y-4 max-h-[92dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold">Pagar Fatura do Cartão</h3>
         <button type="button" onclick="App.closePayInvoiceModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -1602,7 +1613,7 @@
   <!-- MODAL: QUITAR PRÓXIMO PAGAMENTO (ESCOLHER BANCO E FORMA)               -->
   <!-- ===================================================================== -->
   <div id="pay-upcoming-modal" class="hidden fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade space-y-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade space-y-4 max-h-[92dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold">Confirmar Pagamento</h3>
         <button type="button" onclick="App.closePayUpcomingModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -1771,7 +1782,7 @@
   <!-- MODAL: GERENCIAR BANCOS E SALDOS INICIAIS                             -->
   <!-- ===================================================================== -->
   <div id="bank-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade space-y-4 max-h-[92dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold">Bancos &amp; Saldos Iniciais</h3>
         <button type="button" onclick="App.closeBankModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -1810,7 +1821,7 @@
       // SEM login real e SEM salvar nada na conta. Para publicar a versão
       // aprovada, mude para false (o código de produção continua abaixo).
       // =====================================================================
-      const PREVIEW_MODE = false;
+      const PREVIEW_MODE = false; // PRODUÇÃO Firebase Auth (deploy gerado da prévia aprovada)
 
       // =====================================================================
       // 1. CONFIGURAÇÃO DO FIREBASE (HARDCODED — PROJETO icaro-financeiro)
@@ -1831,6 +1842,7 @@
       const LS_VAULT_PREFIX = 'financaspro_vault_v4_';
       const LS_THEME_KEY = 'financaspro_theme_v4';
       const LS_LAST_TX_KEY = 'financaspro_last_tx_v2';
+      const LS_PIN_PREFIX = 'financaspro_pin_v1_'; // PIN: hash local por uid, fora do vault sincronizado
       const DEFAULT_CATEGORIES = ['Alimentação','Transporte','Moradia','Lazer','Saúde','Educação','Assinaturas','Compras','Salário','Outros'];
 
       const memStorage = {};
@@ -1858,7 +1870,7 @@
       }
 
       // =====================================================================
-      // 2. HASH SÍNCRONO DETERMINÍSTICO EM JS PURO (COMPATÍVEL PC & CELULAR)
+      // 2. HASH FRACO ANTIGO — SOMENTE para conferir a senha antiga na migração única; nunca gravar de novo
       // =====================================================================
       function hashPasswordSync(password) {
         const str = String(password || '').trim() + '::FinancasProBR_2026_Salt!';
@@ -1933,6 +1945,8 @@
         upcomingFilter: 'pending',
         user: null,
         pinUnlocked: false,
+        pinUnlockedUid: '',
+        pinHash: '',
         profile: makeDefaultProfile('ICARO PEREIRA JUNIOR'),
         transactions: [],
         savings: [],
@@ -1949,25 +1963,49 @@
           db: null,
           api: null,
           unsubscribeVault: null,
-          lastSavedAt: 0
+          lastSavedAt: 0,
+          auth: null,
+          authApi: null,
+          authListenerStarted: false,
+          authListenerFired: false,
+          authInProgress: false,
+          sessionGen: 0,
+          loadFailed: false,
+          saveFailed: false,
+          corruptWarned: false,
+          sizeWarned: false,
+          mismatchWarned: false
         }
       };
 
       // =====================================================================
-      // 4. INTEGRAÇÃO DIRETA FIRESTORE (SDK v10.12.2 — SEM FIREBASE AUTH)
+      // 4. FIREBASE AUTH + FIRESTORE (SDK v10.12.2) — dados só do uid autenticado
       // =====================================================================
       function updateStorageBadge(mode) {
+        state.cloud.badgeMode = mode;
         document.querySelectorAll('.storage-dot').forEach(function (el) {
           if (mode === 'cloud') el.className = 'storage-dot w-2 h-2 rounded-full bg-emerald-500';
           else if (mode === 'connecting') el.className = 'storage-dot w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          else if (mode === 'error') el.className = 'storage-dot w-2 h-2 rounded-full bg-rose-500 animate-pulse';
           else el.className = 'storage-dot w-2 h-2 rounded-full bg-amber-500';
         });
         document.querySelectorAll('.storage-text').forEach(function (el) {
           if (mode === 'cloud') el.textContent = 'Nuvem Conectada';
           else if (mode === 'connecting') el.textContent = 'Conectando à Nuvem...';
           else if (mode === 'preview') el.textContent = 'Prévia (demonstração)';
+          else if (mode === 'error') el.textContent = 'Erro na nuvem — toque p/ tentar de novo';
           else el.textContent = 'Modo Local (Offline)';
         });
+        document.querySelectorAll('.storage-badge').forEach(function (el) {
+          el.title = mode === 'error' ? 'Toque para tentar sincronizar de novo' : '';
+          el.style.cursor = mode === 'error' ? 'pointer' : '';
+        });
+      }
+
+      function syncFabUI() {
+        if (window.UIX && typeof window.UIX.syncFab === 'function') {
+          try { window.UIX.syncFab(); } catch (e) {}
+        }
       }
 
       function ensureCloudReady() {
@@ -1990,15 +2028,22 @@
             updateStorageBadge('connecting');
             const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
             const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+            const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
 
             const existingApps = appMod.getApps ? appMod.getApps() : [];
             const fbApp = existingApps.length ? existingApps[0] : appMod.initializeApp(firebaseConfig);
             const db = fsMod.getFirestore(fbApp);
+            const auth = authMod.getAuth(fbApp);
+            auth.languageCode = 'pt-BR';
+            await authMod.setPersistence(auth, authMod.browserLocalPersistence);
 
             state.cloud.db = db;
             state.cloud.api = fsMod;
+            state.cloud.auth = auth;
+            state.cloud.authApi = authMod;
             state.cloud.active = true;
             updateStorageBadge('cloud');
+            startAuthListener(); // idempotente: online/init/login não duplicam
             return true;
           } catch (e) {
             state.cloud.active = false;
@@ -2013,15 +2058,65 @@
 
       window.addEventListener('online', function () {
         ensureCloudReady().then(function (ok) {
-          if (ok && state.user && !state.user.isDemo) {
+          if (!ok) return;
+          startAuthListener();
+          if (state.user && !state.user.isDemo) {
             subscribeVaultRealtime(state.user.uid);
+            retryCloudSync(); // loadFailed/saveFailed tentam de novo ao voltar a rede
           }
         });
       });
 
       window.addEventListener('offline', function () {
         updateStorageBadge('offline');
+        if (state.user && !state.user.isDemo) {
+          showToast('Sem internet: alterações ficam só neste aparelho até a conexão voltar.', 'warning');
+        }
       });
+
+      // Retry manual (badge de erro) e automático (volta da rede).
+      async function retryCloudSync() {
+        if (PREVIEW_MODE || !state.user || state.user.isDemo) return;
+        if (!(await ensureCloudReady())) { updateStorageBadge('offline'); return; }
+        if (state.cloud.loadFailed) {
+          try {
+            const cloudVault = await loadVaultFromCloud(state.user.uid);
+            state.cloud.loadFailed = false;
+            state.cloud.corruptWarned = false;
+            if (cloudVault) {
+              state.cloud.lastSavedAt = Number(cloudVault.updatedAt) || 0;
+              applyVault(cloudVault);
+              writeJSON(LS_VAULT_PREFIX + state.user.uid, cloudVault);
+              renderAll();
+            }
+            updateStorageBadge('cloud');
+            showToast('Dados da nuvem lidos com sucesso.');
+          } catch (e) {
+            updateStorageBadge('error');
+            showToast('Ainda não consegui ler a nuvem. Nada foi sobrescrito — tente de novo em instantes.', 'error');
+          }
+          return;
+        }
+        if (state.cloud.saveFailed) { persistCurrentVault(); return; }
+        // Reconexão: edição feita offline sobe; nuvem mais nova desce.
+        try {
+          const cloudVault = await loadVaultFromCloud(state.user.uid);
+          const localCache = readJSON(LS_VAULT_PREFIX + state.user.uid, null);
+          const localTs = localCache ? (Number(localCache.updatedAt) || 0) : 0;
+          const cloudTs = cloudVault ? (Number(cloudVault.updatedAt) || 0) : 0;
+          if (cloudVault && cloudTs > localTs && cloudTs > state.cloud.lastSavedAt) {
+            state.cloud.lastSavedAt = cloudTs;
+            applyVault(cloudVault);
+            writeJSON(LS_VAULT_PREFIX + state.user.uid, vaultForStorage(cloudVault));
+            renderAll();
+          } else if (localCache && localTs > cloudTs) {
+            await saveVaultToCloud(state.user.uid, localCache);
+          }
+          if (!state.cloud.saveFailed) updateStorageBadge('cloud');
+        } catch (e) {
+          updateStorageBadge('error');
+        }
+      }
 
       function stopRealtimeVaultListener() {
         if (typeof state.cloud.unsubscribeVault === 'function') {
@@ -2038,7 +2133,8 @@
           state.cloud.unsubscribeVault = state.cloud.api.onSnapshot(
             ref,
             function (snap) {
-              updateStorageBadge('cloud');
+              if (!state.user || state.user.uid !== userId) return; // sessão trocou
+              updateStorageBadge(state.cloud.saveFailed ? 'error' : 'cloud');
               if (!snap.exists()) return;
               const data = snap.data();
               if (!data || !data.stateJson) return;
@@ -2050,18 +2146,26 @@
                 state.cloud.lastSavedAt = remoteUpdatedAt;
                 state.cloud.loadFailed = false;
                 applyVault(remoteVault);
-                writeJSON(LS_VAULT_PREFIX + userId, remoteVault);
+                writeJSON(LS_VAULT_PREFIX + userId, vaultForStorage(remoteVault));
                 renderAll();
               } catch (err) {
-                // Snapshot corrompido não apaga nem sobrescreve nada.
+                // Snapshot corrompido: trava gravações (loadFailed) p/ não
+                // sobrescrever a nuvem com a cópia local sem conferir.
+                state.cloud.loadFailed = true;
+                updateStorageBadge('error');
                 if (!state.cloud.corruptWarned) {
                   state.cloud.corruptWarned = true;
-                  showToast('Os dados da nuvem vieram corrompidos e foram ignorados — nada foi sobrescrito.', 'error');
+                  showToast('Os dados da nuvem vieram corrompidos e foram ignorados — nada foi sobrescrito. Toque no aviso de erro para tentar ler de novo.', 'error');
                 }
               }
             },
             function () {
-              updateStorageBadge('offline');
+              if (!state.user || state.user.uid !== userId) return;
+              updateStorageBadge('error');
+              if (!state.cloud.corruptWarned) {
+                state.cloud.corruptWarned = true;
+                showToast('Sincronização interrompida (rede ou permissão). Suas alterações ficam neste aparelho — toque no aviso de erro para tentar de novo.', 'error');
+              }
             }
           );
         } catch (e) {
@@ -2069,26 +2173,8 @@
         }
       }
 
-      async function saveCloudUser(userRecord) {
-        if (!state.cloud.active || !state.cloud.db || !state.cloud.api) return false;
-        try {
-          const docId = emailToDocId(userRecord.email);
-          const ref = state.cloud.api.doc(state.cloud.db, 'financas_users', docId);
-          await state.cloud.api.setDoc(ref, {
-            email: userRecord.email,
-            name: userRecord.name,
-            passwordHash: userRecord.passwordHash,
-            userId: userRecord.userId || userRecord.uid,
-            createdAt: userRecord.createdAt || Date.now()
-          });
-          updateStorageBadge('cloud');
-          return true;
-        } catch (e) {
-          updateStorageBadge('offline');
-          return false;
-        }
-      }
-
+      // Login antigo: leitura SOMENTE para a migração única (hash fraco).
+      // Nenhum cadastro novo grava senha/hash no Firestore.
       async function fetchCloudUserByEmail(email) {
         if (!state.cloud.active || !state.cloud.db || !state.cloud.api) return null;
         try {
@@ -2104,6 +2190,8 @@
               email: d.email,
               name: d.name,
               passwordHash: d.passwordHash,
+              migratedToUid: d.migratedToUid || '',
+              migratedAt: d.migratedAt || null,
               createdAt: d.createdAt
             };
           }
@@ -2114,6 +2202,159 @@
           updateStorageBadge('offline');
           throw e;
         }
+      }
+
+      async function markLegacyUserMigrated(email, authUid) {
+        const ref = state.cloud.api.doc(state.cloud.db, 'financas_users', emailToDocId(email));
+        await state.cloud.api.updateDoc(ref, {
+          passwordHash: state.cloud.api.deleteField(),
+          migratedToUid: authUid,
+          migratedAt: Date.now()
+        });
+      }
+
+      function authErrorMessage(err) {
+        const code = String((err && err.code) || '');
+        if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) return 'E-mail ou senha inválidos. Se ainda não migrou, use a aba “Migrar conta antiga”.';
+        if (code.includes('too-many-requests')) return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+        if (code.includes('network-request-failed')) return 'Sem conexão com o Firebase. Verifique a internet e tente de novo.';
+        if (code.includes('weak-password')) return 'Senha fraca: use uma frase-senha com pelo menos 12 caracteres.';
+        if (code.includes('requires-recent-login')) return 'Por segurança, saia e entre de novo antes de trocar a senha.';
+        const msg = String((err && err.message) || '');
+        if (msg === 'offline') return 'Sem internet: conecte-se e tente de novo. Nada foi alterado.';
+        if (msg === 'legacy-not-found') return 'Conta antiga não encontrada para este e-mail. Confira o e-mail — nada foi migrado.';
+        if (msg === 'legacy-email-mismatch') return 'O registro antigo não confere com este e-mail. Migração interrompida, nada foi alterado.';
+        if (msg === 'legacy-hash-missing') return 'O login antigo já foi removido (migração já feita?). Use a aba “Entrar” com a nova senha. Nada foi alterado.';
+        if (msg === 'legacy-migrated-other') return 'Esta conta antiga já foi migrada para outro usuário. Migração interrompida, nada foi alterado.';
+        if (msg === 'legacy-vault-empty') return 'Não encontrei os dados da conta antiga. Migração interrompida, nada foi alterado.';
+        if (msg === 'legacy-vault-invalid') return 'Os dados da conta antiga vieram inválidos. Migração interrompida, nada foi alterado.';
+        if (msg === 'existing-different') return 'Já existem dados diferentes neste usuário novo. Migração interrompida sem sobrescrever nada e sem apagar o login antigo — confira o backup.';
+        if (msg === 'copy-verify-failed') return 'A cópia não conferiu com o original. Migração interrompida sem apagar o login antigo — não tente de novo sem conferir o backup.';
+        if (msg === 'vault-too-large') return 'Seus dados passaram do limite de ~900 KB da nuvem. Migração interrompida sem apagar nada — faça backup e arquive lançamentos antigos antes.';
+        if (msg === 'needs-migration') return 'Seus dados ainda estão na conta antiga. Use a aba “Migrar conta antiga” para trazê-los com segurança.';
+        return 'Não foi possível concluir o acesso. Nada foi alterado — tente novamente.';
+      }
+
+      // Só para senha NOVA (migração/troca). Login aceita a senha que o
+      // Firebase Auth tiver — exigir 12 no login trancaria quem já entrou.
+      function validateStrongPassword(password) {
+        const pw = String(password || '');
+        if (pw.length < 12) return false;
+        if (/^\d+$/.test(pw)) return false; // só dígitos
+        const compact = pw.toLowerCase().replace(/\s+/g, '');
+        if (/^(.)\1+$/.test(compact)) return false; // caractere repetido
+        const rows = ['0123456789', 'abcdefghijklmnopqrstuvwxyz',
+                      'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+        for (const row of rows) {
+          if (row.includes(compact) || row.split('').reverse().join('').includes(compact)) return false;
+        }
+        // sequência simples com passo constante (ex.: 13579..., aceg...)
+        let step = null, sequential = compact.length >= 8;
+        for (let i = 1; i < compact.length && sequential; i++) {
+          const d = compact.charCodeAt(i) - compact.charCodeAt(i - 1);
+          if (d === 0 || Math.abs(d) > 2) sequential = false;
+          else if (step === null) step = d;
+          else if (d !== step) sequential = false;
+        }
+        if (sequential) return false;
+        return true;
+      }
+
+      function vaultCounts(vault) {
+        const v = vault || {};
+        return {
+          transactions: Array.isArray(v.transactions) ? v.transactions.length : 0,
+          savings: Array.isArray(v.savings) ? v.savings.length : 0,
+          upcomingPayments: Array.isArray(v.upcomingPayments) ? v.upcomingPayments.length : 0,
+          invoicePayments: Array.isArray(v.invoicePayments) ? v.invoicePayments.length : 0,
+          budgets: Array.isArray(v.budgets) ? v.budgets.length : 0
+        };
+      }
+
+      // Conferência de migração: JSON canônico (chaves ordenadas) ignorando
+      // updatedAt do topo e PIN (local, fora do vault) + contagens + somas.
+      // Contagem igual com conteúdo diferente NÃO passa.
+      function canonicalStringify(value) {
+        if (value === null || typeof value !== 'object') return JSON.stringify(value);
+        if (Array.isArray(value)) return '[' + value.map(canonicalStringify).join(',') + ']';
+        return '{' + Object.keys(value).sort().map(function (k) {
+          return JSON.stringify(k) + ':' + canonicalStringify(value[k]);
+        }).join(',') + '}';
+      }
+      function canonicalVaultString(vault) {
+        const v = Object.assign({}, vault || {});
+        delete v.updatedAt;
+        if (isPlainObject(v.profile)) {
+          v.profile = Object.assign({}, v.profile);
+          delete v.profile.pinCode;
+          delete v.profile.pinEnabled;
+        }
+        return canonicalStringify(v);
+      }
+      function vaultFingerprint(vault) {
+        const str = canonicalVaultString(vault);
+        let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + ':' + str.length;
+      }
+      function vaultSums(vault) {
+        const v = vault || {};
+        const sum = function (arr) {
+          return round2((Array.isArray(arr) ? arr : []).reduce(function (a, x) {
+            return a + (Number(x && x.amount) || 0);
+          }, 0));
+        };
+        return {
+          transactions: sum(v.transactions), savings: sum(v.savings),
+          upcomingPayments: sum(v.upcomingPayments),
+          invoicePayments: sum(v.invoicePayments), budgets: sum(v.budgets)
+        };
+      }
+      function vaultsEquivalent(a, b) {
+        if (!a || !b) return false;
+        if (canonicalVaultString(a) !== canonicalVaultString(b)) return false;
+        const ca = vaultCounts(a), cb = vaultCounts(b);
+        const sa = vaultSums(a), sb = vaultSums(b);
+        return Object.keys(ca).every(function (k) { return ca[k] === cb[k] && sa[k] === sb[k]; });
+      }
+      function vaultByteSize(json) {
+        try { return new Blob([json]).size; } catch (e) { return json.length; }
+      }
+      function warnVaultSize(json) {
+        const size = vaultByteSize(json);
+        if (size > 700000 && !state.cloud.sizeWarned) {
+          state.cloud.sizeWarned = true;
+          showToast('Atenção: seus dados já passam de 700 KB e o limite da nuvem é ~900 KB. Faça um backup e considere arquivar lançamentos antigos.', 'warning');
+        }
+        return size;
+      }
+      // Vault que vai p/ nuvem/cache local: sem PIN (hash local por uid).
+      function vaultForStorage(vault) {
+        const v = Object.assign({}, vault);
+        v.profile = Object.assign({}, vault.profile || {}, { pinCode: '', pinEnabled: false });
+        return v;
+      }
+      function pinHashFor(uid, pin) { return hashPasswordSync(String(uid) + '::' + String(pin)); }
+      function saveLocalPin(uid, pin) {
+        if (PREVIEW_MODE || !uid || uid === 'demo_icaro') return;
+        if (pin) writeJSON(LS_PIN_PREFIX + uid, { enabled: true, hash: pinHashFor(uid, pin) });
+        else safeRemoveItem(LS_PIN_PREFIX + uid);
+      }
+      function loadLocalPin(uid) {
+        if (PREVIEW_MODE || !uid || uid === 'demo_icaro') return null;
+        const rec = readJSON(LS_PIN_PREFIX + uid, null);
+        return (rec && rec.enabled && rec.hash) ? rec : null;
+      }
+      function removeLegacyLocalRemnants(legacyId) {
+        safeRemoveItem(LS_SESSION_KEY);
+        safeRemoveItem(LS_USERS_KEY);
+        if (legacyId) safeRemoveItem(LS_VAULT_PREFIX + legacyId);
       }
 
       // null = doc realmente inexistente. Erro de leitura ou stateJson
@@ -2139,18 +2380,37 @@
 
       async function saveVaultToCloud(userId, vault) {
         if (!state.cloud.active || !state.cloud.db || !state.cloud.api) return false;
+        if (!state.cloud.auth || !state.cloud.auth.currentUser ||
+            state.cloud.auth.currentUser.uid !== userId) {
+          // Sessão Auth diferente da conta aberta: nunca gravar no uid errado.
+          state.cloud.saveFailed = true;
+          updateStorageBadge('error');
+          if (!state.cloud.mismatchWarned) {
+            state.cloud.mismatchWarned = true;
+            showToast('A sessão da nuvem não confere com a conta aberta. Nada foi gravado na nuvem — saia e entre de novo.', 'error');
+          }
+          return false;
+        }
         try {
           const ref = state.cloud.api.doc(state.cloud.db, 'financas_data', userId);
-          const ts = Number(vault.updatedAt) || Date.now();
-          state.cloud.lastSavedAt = ts;
+          const stored = vaultForStorage(vault);
+          const json = JSON.stringify(stored);
+          warnVaultSize(json);
+          const ts = Date.now(); // updatedAt do doc = hora da gravação (janela nas regras)
           await state.cloud.api.setDoc(ref, {
-            stateJson: JSON.stringify(vault),
-            updatedAt: ts
+            stateJson: json,
+            updatedAt: ts,
+            ownerUid: userId
           });
+          state.cloud.lastSavedAt = ts; // só avança depois que gravou
+          state.cloud.saveFailed = false;
+          state.cloud.mismatchWarned = false;
           updateStorageBadge('cloud');
           return true;
         } catch (e) {
-          updateStorageBadge('offline');
+          state.cloud.saveFailed = true;
+          updateStorageBadge('error');
+          showToast('Não consegui salvar na nuvem. A alteração ficou neste aparelho — toque no aviso de erro para tentar de novo.', 'error');
           return false;
         }
       }
@@ -2168,20 +2428,36 @@
           budgets: state.budgets,
           salaryDateOverrides: state.salaryDateOverrides,
           salaryAmountOverrides: state.salaryAmountOverrides,
-          updatedAt: nowTs
+          // Com loadFailed a cópia local NÃO vira "vencedora": mantém o
+          // updatedAt conhecido p/ a nuvem continuar mandando na releitura.
+          updatedAt: state.cloud.loadFailed ? (state.cloud.lastSavedAt || 0) : nowTs
         };
-        state.cloud.lastSavedAt = nowTs;
-        writeJSON(LS_VAULT_PREFIX + state.user.uid, vault);
+        const stored = vaultForStorage(vault);
+        warnVaultSize(JSON.stringify(stored));
+        writeJSON(LS_VAULT_PREFIX + state.user.uid, stored);
 
-        if (state.cloud.active && state.cloud.db && state.cloud.api && !state.user.isDemo &&
-            !state.cloud.loadFailed) {
+        if (state.user.isDemo) { state.cloud.lastSavedAt = nowTs; return; }
+        if (state.cloud.loadFailed) {
+          updateStorageBadge('error');
+          if (!state.cloud.corruptWarned) {
+            state.cloud.corruptWarned = true;
+            showToast('Alteração salva só neste aparelho: a leitura da nuvem falhou e nada será sobrescrito. Toque no aviso de erro para tentar ler de novo.', 'error');
+          }
+          return;
+        }
+        if (state.cloud.active && state.cloud.db && state.cloud.api) {
+          // saveVaultToCloud confere auth.uid e só avança lastSavedAt no sucesso.
           saveVaultToCloud(state.user.uid, vault);
+        } else {
+          state.cloud.lastSavedAt = nowTs; // offline: local é a cópia mais nova
+          updateStorageBadge('offline');
         }
       }
 
       function applyVault(vault) {
         const def = makeDefaultProfile(state.user ? state.user.name : 'ICARO PEREIRA JUNIOR');
         if (!vault) {
+          state.pinHash = '';
           state.profile = def;
           state.transactions = [];
           state.savings = [];
@@ -2229,12 +2505,20 @@
           };
         }).filter(function (x) { return x.id; });
         const pinCode = typeof p.pinCode === 'string' ? p.pinCode : '';
+        // PIN é trava local: vault antigo com pinCode migra p/ hash local
+        // deste uid e sai do vault sincronizado nas próximas gravações.
+        const uidForPin = state.user ? state.user.uid : '';
+        if (pinCode && p.pinEnabled && uidForPin && !(state.user && state.user.isDemo)) {
+          saveLocalPin(uidForPin, pinCode);
+        }
+        const localPin = (state.user && !state.user.isDemo) ? loadLocalPin(uidForPin) : null;
+        state.pinHash = localPin ? localPin.hash : (pinCode && uidForPin ? pinHashFor(uidForPin, pinCode) : '');
         state.profile = {
           ownerName: String(p.ownerName || def.ownerName),
           cdiAnnualRate: (Number(p.cdiAnnualRate) > 0 && Number(p.cdiAnnualRate) <= 100)
             ? Number(p.cdiAnnualRate) : def.cdiAnnualRate,
-          // PIN ligado sem código é inconsistente: desliga (export também).
-          pinEnabled: !!p.pinEnabled && !!pinCode,
+          // PIN ligado sem código nem hash local é inconsistente: desliga.
+          pinEnabled: (!!p.pinEnabled && !!pinCode) || !!localPin,
           pinCode: pinCode,
           categories: Array.isArray(p.categories) && p.categories.length
             ? p.categories.filter(function (c) { return typeof c === 'string' && c.trim(); })
@@ -2306,6 +2590,7 @@
       }
 
       function showToast(message, type) {
+        const duration = type === 'error' ? 9000 : 3200;
         const container = document.getElementById('toast-container');
         const colors = {
           success: 'bg-emerald-600 text-white',
@@ -2321,7 +2606,7 @@
           el.style.opacity = '0';
           el.style.transition = 'opacity 0.25s ease';
           setTimeout(function () { el.remove(); }, 260);
-        }, 3200);
+        }, duration);
       }
 
       function showConfirm(title, message) {
@@ -3882,6 +4167,7 @@
             (state.upcomingFilter === f
               ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
               : 'text-slate-500');
+          btn.setAttribute('aria-pressed', state.upcomingFilter === f ? 'true' : 'false');
         });
 
         const filtered = state.upcomingPayments.filter(function (p) {
@@ -4895,7 +5181,7 @@
         document.getElementById('settings-owner-name').value = state.profile.ownerName || 'ICARO PEREIRA JUNIOR';
         document.getElementById('importer-owner-label').textContent = state.profile.ownerName || 'ICARO PEREIRA JUNIOR';
         const badge = document.getElementById('settings-pin-status');
-        if (state.profile.pinEnabled && state.profile.pinCode) {
+        if (state.profile.pinEnabled && (state.profile.pinCode || state.pinHash)) {
           badge.textContent = 'Ativado';
           badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
         } else {
@@ -4930,16 +5216,118 @@
       // =====================================================================
       // 9. ATIVAÇÃO DE SESSÃO E SINCRONIZAÇÃO EM TEMPO REAL
       // =====================================================================
+      // Botões da tela de acesso ocupados/livres (sem flash de login clicável).
+      function setAuthBusy(busy, label) {
+        const btn = document.getElementById('auth-submit-btn');
+        if (btn) {
+          btn.disabled = !!busy;
+          btn.classList.toggle('opacity-70', !!busy);
+          if (label) btn.textContent = label;
+          else if (!busy) btn.textContent = state.authMode === 'migrate'
+            ? 'Migrar meus dados e entrar' : 'Entrar na Minha Conta';
+        }
+        ['auth-forgot-btn', 'tab-btn-login', 'tab-btn-register'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !!busy;
+        });
+        const screen = document.getElementById('auth-screen');
+        if (screen) screen.setAttribute('aria-busy', busy ? 'true' : 'false');
+      }
+
+      // Listener de sessão: registrado uma única vez (init/online/login
+      // chamam à vontade) e suprimido durante login/migração manual —
+      // quem ativa a sessão nesses fluxos é o próprio fluxo, uma vez só.
+      function startAuthListener() {
+        if (PREVIEW_MODE || state.cloud.authListenerStarted) return;
+        if (!state.cloud.active || !state.cloud.auth || !state.cloud.authApi) return;
+        state.cloud.authListenerStarted = true;
+        state.cloud.authApi.onAuthStateChanged(state.cloud.auth, function (user) {
+          state.cloud.authListenerFired = true;
+          if (state.cloud.authInProgress) return;
+          if (user) {
+            if (state.user && state.user.uid === user.uid) { setAuthBusy(false); return; }
+            handleRestoredUser(user);
+          } else if (!state.user || !state.user.isDemo) {
+            state.cloud.sessionGen++;
+            stopRealtimeVaultListener();
+            state.user = null;
+            state.pinUnlocked = false;
+            state.pinUnlockedUid = '';
+            document.getElementById('pin-lock-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            setAuthBusy(false);
+            syncFabUI();
+          }
+        });
+      }
+
+      // Sessão restaurada: se o uid ainda não tem dados mas a conta antiga
+      // existe, não abre app vazio — direciona p/ migração e desloga.
+      async function handleRestoredUser(user) {
+        state.cloud.authInProgress = true;
+        setAuthBusy(true, 'Verificando sessão...');
+        try {
+          const existing = await loadVaultFromCloud(user.uid); // erro lança: não é "vazio"
+          if (!existing && user.email) {
+            const legacy = await fetchCloudUserByEmail(user.email);
+            if (legacy && legacy.userId && legacy.passwordHash) {
+              try { await state.cloud.authApi.signOut(state.cloud.auth); } catch (e) {}
+              document.getElementById('auth-email').value = user.email;
+              if (window.App) window.App.setAuthMode('migrate');
+              showToast(authErrorMessage(new Error('needs-migration')), 'warning');
+              return;
+            }
+          }
+          const localCache = readJSON(LS_VAULT_PREFIX + user.uid, null);
+          const localNewer = existing && localCache &&
+            (Number(localCache.updatedAt) || 0) > (Number(existing.updatedAt) || 0);
+          await activateSession({ uid: user.uid, userId: user.uid,
+            name: user.displayName || 'ICARO PEREIRA JUNIOR', email: user.email },
+            (existing && !localNewer) ? existing : null);
+        } catch (e) {
+          // Leitura falhou: mantém sessão Auth, mostra acesso p/ tentar de
+          // novo; nada é ativado sobre dado não conferido nem sobrescrito.
+          updateStorageBadge('error');
+          showToast('Não consegui ler seus dados da nuvem. Verifique a internet e tente entrar de novo — nada foi sobrescrito.', 'error');
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
+        } finally {
+          state.cloud.authInProgress = false;
+          setAuthBusy(false);
+          syncFabUI();
+        }
+      }
+
       async function activateSession(userObj, preloadedVault) {
+        const gen = ++state.cloud.sessionGen; // anti troca de conta no meio do await
+        const uid = userObj.uid || userObj.userId;
+        const sameUser = state.user && state.user.uid === uid;
         state.user = {
-          uid: userObj.uid || userObj.userId,
+          uid: uid,
           userId: userObj.userId || userObj.uid,
           name: userObj.name || 'ICARO PEREIRA JUNIOR',
           email: userObj.email || '',
           isDemo: !!userObj.isDemo
         };
+        // Sessão nova (outro uid): PIN destravado e erros da sessão anterior
+        // não vazam. loadFailed/saveFailed resetam e só voltam se esta
+        // sessão falhar de verdade.
+        if (!sameUser || state.pinUnlockedUid !== uid) {
+          state.pinUnlocked = false;
+          state.pinUnlockedUid = '';
+        }
+        state.cloud.loadFailed = false;
+        state.cloud.saveFailed = false;
+        state.cloud.corruptWarned = false;
+        state.cloud.mismatchWarned = false;
+        state.cloud.lastSavedAt = 0;
+        stopRealtimeVaultListener();
 
-        if (!PREVIEW_MODE) safeSetItem(LS_SESSION_KEY, JSON.stringify(state.user));
+        // Sessão real vem do Firebase Auth (persistência própria), nunca de
+        // um objeto solto no localStorage. Remove restos do login antigo.
+        safeRemoveItem(LS_SESSION_KEY);
+        if (!state.user.isDemo) safeRemoveItem(LS_USERS_KEY);
 
         const localCached = preloadedVault || readJSON(LS_VAULT_PREFIX + state.user.uid, null);
         applyVault(localCached);
@@ -4947,46 +5335,64 @@
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('app-shell').classList.remove('hidden');
 
-        if (state.profile.pinEnabled && state.profile.pinCode && !state.pinUnlocked) {
+        if (state.profile.pinEnabled && (state.profile.pinCode || state.pinHash) && !state.pinUnlocked) {
           document.getElementById('pin-lock-screen').classList.remove('hidden');
         } else {
           document.getElementById('pin-lock-screen').classList.add('hidden');
         }
 
         renderAll();
+        if (window.App && typeof window.App.switchTab === 'function') {
+          window.App.switchTab(state.activeTab || 'dashboard'); // nav ativo + insights
+        }
+        syncFabUI();
 
         if (!state.user.isDemo) {
           const ok = await ensureCloudReady();
+          if (gen !== state.cloud.sessionGen || !state.user || state.user.uid !== uid) return;
           if (ok) {
             if (!preloadedVault) {
               let cloudVault = null;
               let cloudLoadFailed = false;
               try {
-                cloudVault = await loadVaultFromCloud(state.user.uid);
+                cloudVault = await loadVaultFromCloud(uid);
               } catch (e) {
                 cloudLoadFailed = true;
                 state.cloud.loadFailed = true;
-                updateStorageBadge('offline');
-                showToast('Não consegui ler seus dados da nuvem. Mostrando a cópia deste aparelho, sem sobrescrever a nuvem — reconecte e recarregue.', 'error');
+                updateStorageBadge('error');
+                showToast('Não consegui ler seus dados da nuvem. Mostrando a cópia deste aparelho, sem sobrescrever a nuvem — toque no aviso de erro para tentar de novo.', 'error');
               }
+              if (gen !== state.cloud.sessionGen || !state.user || state.user.uid !== uid) return;
               if (cloudLoadFailed) {
                 // nada a gravar na nuvem neste estado
               } else if (cloudVault) {
+                state.cloud.loadFailed = false; // leitura boa reseta a trava
                 const localTs = localCached ? (Number(localCached.updatedAt) || 0) : 0;
                 const cloudTs = Number(cloudVault.updatedAt) || 0;
                 if (cloudTs >= localTs || !localCached) {
                   state.cloud.lastSavedAt = cloudTs;
                   applyVault(cloudVault);
-                  writeJSON(LS_VAULT_PREFIX + state.user.uid, cloudVault);
+                  writeJSON(LS_VAULT_PREFIX + uid, vaultForStorage(cloudVault));
                   renderAll();
+                  if (window.App && state.activeTab === 'dashboard') window.App.switchTab('dashboard');
                 } else {
-                  await saveVaultToCloud(state.user.uid, localCached);
+                  await saveVaultToCloud(uid, localCached);
                 }
               } else if (localCached) {
-                await saveVaultToCloud(state.user.uid, localCached);
+                state.cloud.loadFailed = false;
+                await saveVaultToCloud(uid, localCached);
+              } else {
+                state.cloud.loadFailed = false;
               }
+            } else {
+              state.cloud.loadFailed = false;
+              state.cloud.lastSavedAt = Number(preloadedVault.updatedAt) || Date.now();
             }
-            subscribeVaultRealtime(state.user.uid);
+            if (gen !== state.cloud.sessionGen || !state.user || state.user.uid !== uid) return;
+            subscribeVaultRealtime(uid);
+            syncFabUI();
+          } else {
+            updateStorageBadge('offline');
           }
         }
       }
@@ -5087,14 +5493,63 @@
 
       window.App = {
         setAuthMode: function (mode) {
-          state.authMode = mode;
-          const isReg = mode === 'register';
-          document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
-          document.getElementById('auth-submit-btn').textContent = isReg ? 'Criar Conta e Entrar' : 'Entrar na Minha Conta';
-          document.getElementById('tab-btn-login').className = 'py-2.5 rounded-xl text-xs font-bold transition ' +
-            (!isReg ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 dark:text-slate-400');
-          document.getElementById('tab-btn-register').className = 'py-2.5 rounded-xl text-xs font-bold transition ' +
-            (isReg ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 dark:text-slate-400');
+          state.authMode = mode === 'migrate' ? 'migrate' : 'login';
+          const isMig = state.authMode === 'migrate';
+          document.getElementById('auth-name-wrap').classList.add('hidden');
+          document.getElementById('auth-old-password-wrap').classList.toggle('hidden', !isMig);
+          document.getElementById('auth-migrate-help').classList.toggle('hidden', !isMig);
+          document.getElementById('auth-old-password').required = isMig;
+          // Trocar de aba limpa as senhas (não carrega segredo entre fluxos).
+          document.getElementById('auth-password').value = '';
+          document.getElementById('auth-old-password').value = '';
+          document.getElementById('auth-password-label').textContent = isMig
+            ? 'Nova frase-senha forte (mínimo 12 caracteres)'
+            : 'Senha da conta (Firebase Auth)';
+          const pwInput = document.getElementById('auth-password');
+          pwInput.autocomplete = isMig ? 'new-password' : 'current-password';
+          // Mínimo de 12 só na migração; no login quem manda é o Firebase Auth.
+          pwInput.minLength = isMig ? 12 : 1;
+          pwInput.placeholder = isMig ? 'Frase-senha forte (mínimo 12 caracteres)' : 'Sua senha';
+          document.getElementById('auth-submit-btn').textContent = isMig ? 'Migrar meus dados e entrar' : 'Entrar na Minha Conta';
+          document.getElementById('auth-forgot-btn').classList.toggle('hidden', isMig);
+          const loginBtn = document.getElementById('tab-btn-login');
+          const migBtn = document.getElementById('tab-btn-register');
+          loginBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition ' +
+            (!isMig ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 dark:text-slate-400');
+          migBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition ' +
+            (isMig ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 dark:text-slate-400');
+          loginBtn.setAttribute('aria-selected', !isMig ? 'true' : 'false');
+          loginBtn.setAttribute('aria-pressed', !isMig ? 'true' : 'false');
+          migBtn.setAttribute('aria-selected', isMig ? 'true' : 'false');
+          migBtn.setAttribute('aria-pressed', isMig ? 'true' : 'false');
+        },
+
+        forgotPassword: async function () {
+          if (PREVIEW_MODE) { showToast('Prévia: nenhum e-mail é enviado. Na versão real, o Firebase manda o link de redefinição.', 'info'); return; }
+          const email = document.getElementById('auth-email').value.trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showToast('Digite um e-mail válido primeiro.', 'warning');
+            return;
+          }
+          const btn = document.getElementById('auth-forgot-btn');
+          if (btn.disabled) return;
+          btn.disabled = true;
+          const original = btn.textContent;
+          btn.textContent = 'Enviando...';
+          try {
+            if (!(await ensureCloudReady())) {
+              showToast('Sem internet: conecte-se e tente de novo.', 'error');
+              return;
+            }
+            await state.cloud.authApi.sendPasswordResetEmail(state.cloud.auth, email);
+            showToast('Se este e-mail tiver conta, você receberá um link para redefinir a senha.', 'info');
+          } catch (e) {
+            // Resposta genérica: não revela se o e-mail existe.
+            showToast('Se este e-mail tiver conta, você receberá um link para redefinir a senha.', 'info');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = original;
+          }
         },
 
         toggleMobileSidebar: function (open) {
@@ -5132,13 +5587,26 @@
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800');
           });
 
+          const mobilePrimary = ['dashboard', 'transactions', 'cards'];
           document.querySelectorAll('.mobile-nav-item').forEach(function (btn) {
-            const active = btn.getAttribute('data-mobile-tab') === tab;
+            const btnTab = btn.getAttribute('data-mobile-tab');
+            const active = btnTab ? btnTab === tab
+              : mobilePrimary.indexOf(tab) === -1; // "Mais" aceso fora das abas principais
             btn.className = 'mobile-nav-item flex flex-col items-center justify-center py-1 text-[10px] font-bold ' +
               (active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500');
+            if (active) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
+          });
+          document.querySelectorAll('.nav-item').forEach(function (btn) {
+            if (btn.getAttribute('data-tab') === tab) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
           });
 
           this.toggleMobileSidebar(false);
+          if (tab === 'dashboard') {
+            renderDashboard();
+            renderInsights(); // insights sempre frescos ao voltar p/ Visão Geral
+          }
           if (tab === 'charts') {
             renderChartsTab();
           }
@@ -5167,6 +5635,11 @@
         },
 
         enterDemoAccount: async function () {
+          if (!PREVIEW_MODE) {
+            showToast('Conta demo desativada na versão real. Entre com sua conta.', 'warning');
+            return;
+          }
+          stopRealtimeVaultListener(); // demo nunca escuta a nuvem de outra sessão
           const demoUser = {
             uid: 'demo_icaro',
             userId: 'demo_icaro',
@@ -5180,19 +5653,41 @@
         },
 
         logout: function (skipConfirm) {
-          if (PREVIEW_MODE) {
-            showToast('Prévia: recarregando os dados de demonstração.', 'info');
-            this.enterDemoAccount();
-            return;
-          }
-          const doLogout = function () {
+          // Decisão: logout NÃO apaga a cópia local do vault nem o PIN local
+          // (evita perder alteração ainda não sincronizada); a nuvem fica
+          // intacta e o próximo login confere os dois lados. Restos do login
+          // antigo (sessão/usuários com hash) são removidos sempre.
+          const finishLogoutUI = function () {
+            state.cloud.sessionGen++;
             stopRealtimeVaultListener();
             safeRemoveItem(LS_SESSION_KEY);
+            safeRemoveItem(LS_USERS_KEY);
             state.user = null;
             state.pinUnlocked = false;
+            state.pinUnlockedUid = '';
+            state.pinHash = '';
+            state.cloud.loadFailed = false;
+            state.cloud.saveFailed = false;
+            document.getElementById('auth-password').value = '';
+            document.getElementById('auth-old-password').value = '';
             document.getElementById('pin-lock-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
+            setAuthBusy(false);
+            syncFabUI();
+          };
+          if (PREVIEW_MODE) {
+            finishLogoutUI(); // prévia volta p/ tela de acesso, sem reentrar na demo
+            showToast('Você saiu da conta demo.', 'info');
+            return;
+          }
+          const doLogout = async function () {
+            state.cloud.authInProgress = true; // listener não compete com o logout
+            try {
+              if (state.cloud.auth && state.cloud.authApi) await state.cloud.authApi.signOut(state.cloud.auth);
+            } catch (e) {}
+            finishLogoutUI();
+            state.cloud.authInProgress = false;
             showToast('Você saiu da conta.', 'info');
           };
           if (skipConfirm) {
@@ -5208,11 +5703,18 @@
           const input = document.getElementById('pin-unlock-input');
           const err = document.getElementById('pin-unlock-error');
           if (!input) return;
-          if (input.value.trim() === String(state.profile.pinCode || '')) {
+          const entered = input.value.trim();
+          const pinOk = state.profile.pinCode
+            ? entered === String(state.profile.pinCode)
+            : (state.pinHash && state.user && pinHashFor(state.user.uid, entered) === state.pinHash);
+          if (pinOk) {
             state.pinUnlocked = true;
+            state.pinUnlockedUid = state.user ? state.user.uid : '';
+            syncFabUI();
             input.value = '';
             if (err) err.classList.add('hidden');
             document.getElementById('pin-lock-screen').classList.add('hidden');
+            syncFabUI();
             showToast('Acesso desbloqueado!');
           } else {
             if (err) err.classList.remove('hidden');
@@ -6219,6 +6721,8 @@
         disablePin: function () {
           state.profile.pinEnabled = false;
           state.profile.pinCode = '';
+          state.pinHash = '';
+          if (state.user && !state.user.isDemo) saveLocalPin(state.user.uid, '');
           persistCurrentVault();
           renderSettingsTab();
           showToast('Bloqueio por PIN removido.', 'info');
@@ -6284,7 +6788,7 @@
           a.click();
           URL.revokeObjectURL(url);
           showToast(state.profile.pinEnabled
-            ? 'Backup baixado. Por segurança o PIN não vai no arquivo (ao restaurar, o PIN fica desativado).'
+            ? 'Backup baixado. O PIN é local deste aparelho e não vai no arquivo nem para a nuvem.'
             : 'Backup completo (.json) baixado!');
         },
 
@@ -6332,123 +6836,139 @@
       // =====================================================================
       document.getElementById('auth-form').addEventListener('submit', async function (e) {
         e.preventDefault();
-        const email = document.getElementById('auth-email').value.trim().toLowerCase();
-        const password = document.getElementById('auth-password').value.trim();
-        const nameInput = document.getElementById('auth-name').value.trim();
-        const submitBtn = document.getElementById('auth-submit-btn');
-        const originalText = submitBtn.textContent;
-
-        if (!email || password.length < 4) {
-          showToast('Informe um e-mail válido e senha com no mínimo 4 caracteres.', 'warning');
+        if (PREVIEW_MODE) {
+          showToast('Prévia Firebase Auth: nenhum login real é feito. Use a Conta Demo local para testar as telas.', 'info');
           return;
         }
-
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-70');
-        submitBtn.textContent = state.authMode === 'register' ? 'Criando conta...' : 'Validando acesso...';
-
+        if (state.cloud.authInProgress) return; // sem dupla ativação
+        const email = document.getElementById('auth-email').value.trim().toLowerCase();
+        const password = document.getElementById('auth-password').value;
+        const oldPassword = document.getElementById('auth-old-password').value;
+        const isMig = state.authMode === 'migrate';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) {
+          showToast('Informe um e-mail válido e a senha.', 'warning');
+          return;
+        }
+        // Mínimo/força só na migração (senha nova). Login aceita a senha
+        // que o Firebase Auth tiver, sem trancar quem já migrou.
+        if (isMig && !validateStrongPassword(password)) {
+          showToast('A nova frase-senha precisa de pelo menos 12 caracteres e não pode ser só números nem uma sequência simples. Use uma frase fácil de lembrar.', 'warning');
+          return;
+        }
+        if (isMig && !oldPassword) {
+          showToast('Informe também a senha antiga do app para confirmar a migração.', 'warning');
+          return;
+        }
+        state.cloud.authInProgress = true; // suprime onAuthStateChanged
+        setAuthBusy(true, isMig ? 'Migrando com segurança...' : 'Validando acesso...');
+        let signedIn = false;
+        let activated = false;
         try {
-          const cloudReady = await ensureCloudReady();
-          const hash = hashPasswordSync(password);
-          const localUsers = readJSON(LS_USERS_KEY, []);
+          if (!(await ensureCloudReady())) throw new Error('offline');
+          const cred = await state.cloud.authApi.signInWithEmailAndPassword(state.cloud.auth, email, password);
+          signedIn = true;
+          const authUser = cred.user;
+          const displayName = authUser.displayName || 'ICARO PEREIRA JUNIOR';
 
-          if (state.authMode === 'register') {
-            let exists = cloudReady ? await fetchCloudUserByEmail(email) : null;
-            if (!exists) {
-              exists = localUsers.find(function (u) { return (u.email || '').trim().toLowerCase() === email; });
-            }
-            if (exists) {
-              showToast('Este e-mail já está cadastrado. Use a aba "Entrar".', 'warning');
-              return;
-            }
-
-            const userId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-            const ownerName = (nameInput || email.split('@')[0]).toUpperCase();
-            const newUser = {
-              uid: userId,
-              userId: userId,
-              name: ownerName,
-              email: email,
-              passwordHash: hash,
-              createdAt: Date.now()
-            };
-            const initialVault = {
-              profile: makeDefaultProfile(ownerName),
-              transactions: [],
-              savings: [],
-              upcomingPayments: [],
-              budgets: [],
-              updatedAt: Date.now()
-            };
-
-            localUsers.push(newUser);
-            writeJSON(LS_USERS_KEY, localUsers);
-            writeJSON(LS_VAULT_PREFIX + userId, initialVault);
-
-            let savedCloud = false;
-            if (cloudReady) {
-              savedCloud = await saveCloudUser(newUser);
-              if (savedCloud) await saveVaultToCloud(userId, initialVault);
-            }
-
-            await activateSession(newUser, initialVault);
-            showToast(savedCloud ? 'Conta criada e sincronizada na nuvem!' : 'Conta criada (Modo Local).');
-          } else {
-            let found = null;
-            let fromCloud = false;
-
-            if (cloudReady) {
-              found = await fetchCloudUserByEmail(email);
-              if (found) fromCloud = true;
-            }
-            if (!found) {
-              found = localUsers.find(function (u) { return (u.email || '').trim().toLowerCase() === email; });
-            }
-
-            if (!found || found.passwordHash !== hash) {
-              if (!cloudReady && typeof navigator !== 'undefined' && navigator.onLine === false) {
-                showToast('Sem internet e sem conta salva neste aparelho: não dá para validar o login agora. Conecte e tente de novo — nada foi alterado.', 'error');
-              } else if (!cloudReady && !found) {
-                showToast('Não consegui falar com a nuvem e não há conta salva neste aparelho. Verifique a conexão e tente de novo.', 'error');
-              } else {
-                showToast('E-mail ou senha inválidos. Verifique os dados ou crie uma conta.', 'error');
+          if (!isMig) {
+            // Login antes de migrar não abre app vazio: uid sem doc +
+            // conta antiga existente => direciona p/ migração e desloga.
+            const existing = await loadVaultFromCloud(authUser.uid); // erro aborta
+            if (!existing) {
+              const legacy = await fetchCloudUserByEmail(email); // erro aborta
+              if (legacy && legacy.userId && legacy.passwordHash) {
+                throw new Error('needs-migration');
               }
-              return;
             }
-
-            const resolvedId = found.userId || found.uid;
-            const normalizedUser = {
-              uid: resolvedId,
-              userId: resolvedId,
-              name: found.name,
-              email: found.email,
-              passwordHash: found.passwordHash,
-              createdAt: found.createdAt || Date.now()
-            };
-
-            if (!localUsers.some(function (u) { return (u.email || '').trim().toLowerCase() === email; })) {
-              localUsers.push(normalizedUser);
-              writeJSON(LS_USERS_KEY, localUsers);
-            }
-
-            if (cloudReady && !fromCloud) {
-              await saveCloudUser(normalizedUser);
-              const legacyVault = readJSON(LS_VAULT_PREFIX + resolvedId, null);
-              if (legacyVault) await saveVaultToCloud(resolvedId, legacyVault);
-            }
-
-            await activateSession(normalizedUser, null);
+            const localCache = readJSON(LS_VAULT_PREFIX + authUser.uid, null);
+            const localNewer = existing && localCache &&
+              (Number(localCache.updatedAt) || 0) > (Number(existing.updatedAt) || 0);
+            await activateSession({ uid: authUser.uid, userId: authUser.uid, name: displayName, email: authUser.email },
+              (existing && !localNewer) ? existing : null);
+            activated = true;
+            document.getElementById('auth-password').value = '';
             showToast('Login realizado com sucesso!');
+            return;
           }
+
+          // --- Migração única da conta antiga ---
+          // Pré-condição operacional: usuário já criado no Firebase Auth pelo
+          // console e cadastro público desativado (ver plano de migração).
+          const legacy = await fetchCloudUserByEmail(email); // erro aborta
+          if (!legacy || !legacy.userId) throw new Error('legacy-not-found');
+          if (!legacy.email || String(legacy.email).trim().toLowerCase() !== email) {
+            throw new Error('legacy-email-mismatch');
+          }
+          if (legacy.migratedToUid && legacy.migratedToUid !== authUser.uid) {
+            throw new Error('legacy-migrated-other');
+          }
+          if (!legacy.passwordHash) throw new Error('legacy-hash-missing');
+          if (legacy.passwordHash !== hashPasswordSync(oldPassword)) {
+            throw new Error('legacy-wrong-password');
+          }
+          const legacyVault = await loadVaultFromCloud(legacy.userId); // erro aborta
+          if (!legacyVault) throw new Error('legacy-vault-empty');
+          if (!validateVaultStructure(legacyVault)) throw new Error('legacy-vault-invalid');
+          const expected = vaultCounts(legacyVault);
+
+          // Leitura do doc novo: erro ABORTA (nunca vira "inexistente" p/
+          // sobrescrever). null só quando o doc realmente não existe.
+          const existing = await loadVaultFromCloud(authUser.uid);
+          if (existing) {
+            // Já há dados no uid novo: só segue se forem idênticos ao
+            // legado (JSON canônico + somas). Diferente => aborta sem
+            // sobrescrever, sem apagar hash, sem ativar sobre o existente.
+            if (!vaultsEquivalent(existing, legacyVault)) {
+              throw new Error('existing-different');
+            }
+          } else {
+            const stored = vaultForStorage(legacyVault); // PIN não vai p/ nuvem
+            const json = JSON.stringify(stored);
+            if (warnVaultSize(json) > 900000) throw new Error('vault-too-large');
+            const ref = state.cloud.api.doc(state.cloud.db, 'financas_data', authUser.uid);
+            await state.cloud.api.setDoc(ref, {
+              stateJson: json,
+              updatedAt: Date.now(),
+              ownerUid: authUser.uid
+            });
+            const copied = await loadVaultFromCloud(authUser.uid); // erro aborta
+            if (!copied || !vaultsEquivalent(copied, legacyVault)) {
+              throw new Error('copy-verify-failed'); // hash NÃO é apagado
+            }
+          }
+
+          // Só depois da cópia conferida: remove o hash fraco do registro
+          // antigo e os restos locais do login antigo. O doc antigo de
+          // dados NÃO é apagado pelo app (remoção manual depois das regras
+          // fechadas e do período de conferência).
+          try { await markLegacyUserMigrated(email, authUser.uid); }
+          catch (err) { showToast('Dados migrados e conferidos, mas o registro antigo precisa ser removido no console.', 'warning'); }
+          removeLegacyLocalRemnants(legacy.userId);
+
+          await activateSession({ uid: authUser.uid, userId: authUser.uid, name: legacy.name || displayName, email: email }, legacyVault);
+          activated = true;
+          document.getElementById('auth-password').value = '';
+          document.getElementById('auth-old-password').value = '';
+          showToast('Migração concluída e conferida: ' + expected.transactions + ' lançamento(s) copiados.');
         } catch (err) {
-          // Inclui erro de leitura da nuvem: nada foi criado/sobrescrito.
-          showToast(typeof navigator !== 'undefined' && navigator.onLine === false
-            ? 'Sem internet: não foi possível concluir o acesso. Nada foi alterado — conecte e tente novamente.'
-            : 'Não foi possível concluir o acesso (falha de leitura). Nada foi alterado — tente novamente.', 'error');
+          // Qualquer falha depois do signIn desloga: sessão nunca fica
+          // aberta sobre migração/login não concluído.
+          if (signedIn && !activated) {
+            try { await state.cloud.authApi.signOut(state.cloud.auth); } catch (e2) {}
+          }
+          if (err && err.message === 'needs-migration') {
+            if (window.App) window.App.setAuthMode('migrate');
+            document.getElementById('auth-email').value = email;
+          }
+          if (err && err.message === 'legacy-wrong-password') {
+            showToast('Senha antiga incorreta. Nada foi migrado nem alterado.', 'error');
+          } else {
+            showToast(authErrorMessage(err), 'error');
+          }
         } finally {
-          submitBtn.disabled = false;
-          submitBtn.classList.remove('opacity-70');
-          submitBtn.textContent = originalText;
+          state.cloud.authInProgress = false;
+          setAuthBusy(false);
+          syncFabUI();
         }
       });
 
@@ -6996,8 +7516,12 @@
           showToast('O PIN deve conter exatamente 4 números.', 'warning');
           return;
         }
-        state.profile.pinEnabled = true;
+          state.profile.pinEnabled = true;
         state.profile.pinCode = pin;
+          if (state.user && !state.user.isDemo) {
+            saveLocalPin(state.user.uid, pin); // hash local; vault vai sem PIN
+            state.pinHash = pinHashFor(state.user.uid, pin);
+          }
         document.getElementById('settings-pin-input').value = '';
         persistCurrentVault();
         renderSettingsTab();
@@ -7027,35 +7551,20 @@
           showToast('Na prévia/demo a senha não é alterada.', 'warning');
           return;
         }
-        const current = document.getElementById('settings-current-password').value.trim();
-        const next = document.getElementById('settings-new-password').value.trim();
-        if (next.length < 4) { showToast('A nova senha precisa de no mínimo 4 caracteres.', 'warning'); return; }
-        const email = (state.user && state.user.email || '').toLowerCase();
-        const localUsers = readJSON(LS_USERS_KEY, []);
-        let record = localUsers.find(function (u) { return (u.email || '').toLowerCase() === email; });
-        const cloudReady = await ensureCloudReady();
-        if (cloudReady) {
-          let cloudUser = null;
-          try {
-            cloudUser = await fetchCloudUserByEmail(email);
-          } catch (e) {
-            showToast('Não foi possível ler sua conta na nuvem. Tente novamente em instantes.', 'error');
-            return;
-          }
-          if (cloudUser) record = cloudUser;
+        const current = document.getElementById('settings-current-password').value;
+        const next = document.getElementById('settings-new-password').value;
+        if (!validateStrongPassword(next)) { showToast('A nova frase-senha precisa de pelo menos 12 caracteres e não pode ser só números nem uma sequência simples (ex.: 123456789012). Use uma frase fácil de lembrar.', 'warning'); return; }
+        try {
+          if (!(await ensureCloudReady()) || !state.cloud.auth.currentUser) throw new Error('offline');
+          const user = state.cloud.auth.currentUser;
+          const credential = state.cloud.authApi.EmailAuthProvider.credential(user.email, current);
+          await state.cloud.authApi.reauthenticateWithCredential(user, credential);
+          await state.cloud.authApi.updatePassword(user, next);
+          document.getElementById('settings-password-form').reset();
+          showToast('Senha alterada com sucesso!');
+        } catch (err) {
+          showToast(authErrorMessage(err), 'error');
         }
-        if (!record || record.passwordHash !== hashPasswordSync(current)) {
-          showToast('Senha atual incorreta.', 'error');
-          return;
-        }
-        record.passwordHash = hashPasswordSync(next);
-        const idx = localUsers.findIndex(function (u) { return (u.email || '').toLowerCase() === email; });
-        if (idx !== -1) localUsers[idx].passwordHash = record.passwordHash;
-        else localUsers.push(record);
-        writeJSON(LS_USERS_KEY, localUsers);
-        if (cloudReady) await saveCloudUser(record);
-        document.getElementById('settings-password-form').reset();
-        showToast('Senha alterada com sucesso!');
       });
 
       document.getElementById('pin-unlock-input').addEventListener('keyup', function (e) {
@@ -7074,6 +7583,8 @@
         if (sun) sun.classList.toggle('hidden', !isDark);
         if (moon) moon.classList.toggle('hidden', isDark);
         if (label) label.textContent = isDark ? 'Claro' : 'Escuro';
+        const authLabel = document.getElementById('auth-theme-label');
+        if (authLabel) authLabel.textContent = isDark ? 'Claro' : 'Escuro';
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', isDark ? '#02040a' : '#f4f8ff');
       }
@@ -7083,23 +7594,53 @@
         document.documentElement.classList.toggle('dark', isDark);
         syncThemeUI(isDark);
         applyChartTheme();
+        // Badge de erro é o botão de retry da sincronização.
+        document.querySelectorAll('.storage-badge').forEach(function (el) {
+          el.addEventListener('click', function () {
+            if (state.cloud.badgeMode === 'error') retryCloudSync();
+          });
+        });
 
         if (PREVIEW_MODE) {
           const banner = document.getElementById('preview-banner');
           if (banner) banner.classList.remove('hidden');
           updateStorageBadge('preview');
-          window.App.enterDemoAccount();
-          return;
-        }
-        const savedSession = readJSON(LS_SESSION_KEY, null);
-        if (savedSession && (savedSession.uid || savedSession.userId)) {
-          activateSession(savedSession, null);
-        } else {
           document.getElementById('auth-screen').classList.remove('hidden');
+          setAuthBusy(false);
+          return; // Ícaro vê login/migração; demo local entra pelo botão
         }
-
-        // Conecta ao Firebase Firestore em segundo plano
-        ensureCloudReady();
+        // Produção: demo (botão + divisor) não aparece; sessão só pelo Auth.
+        const demoWrap = document.getElementById('demo-wrap');
+        if (demoWrap) demoWrap.classList.add('hidden');
+        safeRemoveItem(LS_SESSION_KEY);
+        // Sem flash de login clicável enquanto a sessão é verificada.
+        setAuthBusy(true, 'Verificando sessão...');
+        const busyTimeout = setTimeout(function () {
+          if (!state.user && !state.cloud.authInProgress) {
+            setAuthBusy(false);
+            updateStorageBadge('offline');
+            showToast('A verificação de sessão demorou. Verifique a internet e tente entrar.', 'warning');
+          }
+        }, 10000);
+        ensureCloudReady().then(function (ok) {
+          if (!ok) {
+            clearTimeout(busyTimeout);
+            setAuthBusy(false);
+            updateStorageBadge('offline');
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+              showToast('Sem internet: conecte-se para entrar. Seus dados continuam guardados na nuvem e neste aparelho.', 'warning');
+            }
+            return;
+          }
+          startAuthListener(); // idempotente; callback libera o formulário
+          // Se já há usuário, o listener ativa; se não há, ele libera.
+          setTimeout(function () {
+            clearTimeout(busyTimeout);
+            if (!state.user && !state.cloud.authInProgress && state.cloud.authListenerFired) {
+              setAuthBusy(false);
+            }
+          }, 1500);
+        });
       }
 
       initApp();
