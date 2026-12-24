@@ -610,9 +610,34 @@
     html:not(.dark) .bg-indigo-600{color:#fff !important}
     html:not(.dark) .bg-indigo-600:hover{filter:brightness(1.08)}
     html:not(.dark) button:focus-visible{outline:3px solid rgba(0,119,255,.5);outline-offset:2px}
-</style>
+
+    /* ===== PRÉVIA JURÍDICO ESSENCIAL: acessibilidade ===== */
+    :focus-visible{outline:3px solid #00c2ff !important;outline-offset:3px !important;border-radius:8px}
+    html:not(.dark) :focus-visible{outline-color:#0057ff !important}
+    button,a,input,select,textarea,[tabindex]{scroll-margin:96px}
+    button{min-height:40px}
+    .legal-link{min-height:40px;padding:.45rem .65rem;border-radius:10px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:#8fd0ff;background:transparent;border:0;cursor:pointer}
+    .legal-link:hover{color:#fff;background:rgba(47,123,255,.16)}
+    html:not(.dark) .legal-link{color:#0047b3}
+    html:not(.dark) .legal-link:hover{color:#002f75;background:rgba(0,87,255,.10)}
+    .legal-copy{color:#c7d7f2;line-height:1.65}
+    .legal-copy h4{color:#fff;font-weight:800;margin:1rem 0 .35rem}
+    .legal-copy p,.legal-copy li{font-size:.875rem}
+    .legal-copy ul{list-style:disc;padding-left:1.25rem;margin:.35rem 0}
+    html:not(.dark) .legal-copy{color:#243b5a}
+    html:not(.dark) .legal-copy h4{color:#0b1f3a}
+    /* contraste de textos pequenos/apoio nos dois temas */
+    .text-slate-400{color:#b7c9e6 !important}
+    html:not(.dark) .text-slate-400,html:not(.dark) .text-slate-500{color:#3d5878 !important}
+    input::placeholder,textarea::placeholder{color:#9db4d6 !important;opacity:1}
+    html:not(.dark) input::placeholder,html:not(.dark) textarea::placeholder{color:#526d8f !important}
+    .skip-link{position:fixed;left:1rem;top:-5rem;z-index:200;background:#0057ff;color:#fff;padding:.7rem 1rem;border-radius:12px;font-weight:800;transition:top .15s ease}
+    .skip-link:focus{top:1rem}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto !important}*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
   <div id="preview-banner" class="hidden relative bg-amber-400 text-amber-950 text-center text-xs sm:text-sm font-extrabold px-4 py-2.5 shadow">
     PRÉVIA — conta demo local: nada é salvo na sua conta real nem no Firebase
   </div>
@@ -632,6 +657,51 @@
       <div class="mt-6 flex items-center justify-end gap-2">
         <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancelar</button>
         <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL JURÍDICO ESSENCIAL (prévia) -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="legal-title" aria-describedby="legal-content">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto custom-scroll p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="legal-title" class="text-xl font-extrabold">Privacidade e uso pessoal</h3>
+          <p class="text-xs mt-1 text-slate-500 dark:text-slate-400">Versão curta, atualizada em 23/12/2026.</p>
+        </div>
+        <button id="legal-close-btn" type="button" onclick="LegalEssencial.close()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold text-sm" aria-label="Fechar privacidade e termos">Fechar</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-5" role="tablist" aria-label="Documento jurídico">
+        <button id="legal-tab-privacy" type="button" role="tab" aria-selected="true" onclick="LegalEssencial.show('privacy')" class="py-2.5 rounded-xl text-sm font-extrabold bg-indigo-600 text-white">Política de privacidade</button>
+        <button id="legal-tab-terms" type="button" role="tab" aria-selected="false" onclick="LegalEssencial.show('terms')" class="py-2.5 rounded-xl text-sm font-extrabold border border-slate-200 dark:border-slate-700">Termos de uso pessoal</button>
+      </div>
+      <div id="legal-content" class="legal-copy mt-2" tabindex="0">
+        <section id="legal-privacy" aria-label="Política de privacidade">
+          <h4>Para que serve</h4>
+          <p>O FinançasPro BR é um controle financeiro pessoal. Ele guarda os dados que você lança — como contas, lançamentos, faturas, poupança e próximos pagamentos — para mostrar seus saldos e relatórios.</p>
+          <h4>Onde os dados ficam</h4>
+          <ul>
+            <li>Login e sincronização usam Firebase Auth e Firestore, serviços do Google.</li>
+            <li>As regras do banco permitem acesso somente ao usuário autenticado dono dos dados.</li>
+            <li>Preferências como tema e cópias locais de funcionamento podem ficar no seu aparelho/navegador.</li>
+            <li>A foto de nota usada no OCR é processada no aparelho e não é salva pelo app.</li>
+          </ul>
+          <h4>O que não fazemos</h4>
+          <p>Não vendemos dados, não exibimos anúncios e não usamos analytics nem cookies de rastreio/publicidade. Bibliotecas técnicas carregadas por CDN podem registrar a requisição nos servidores delas, como acontece ao abrir qualquer site.</p>
+          <h4>Seu controle</h4>
+          <p>Você pode corrigir ou apagar lançamentos no app, exportar backup e pedir a exclusão da conta e dos dados ao responsável pelo site. Guarde sua senha: quem tiver acesso à sua conta poderá ver os dados sincronizados.</p>
+        </section>
+        <section id="legal-terms" class="hidden" aria-label="Termos de uso pessoal">
+          <h4>Uso pessoal</h4>
+          <p>Este site é uma ferramenta pessoal de organização financeira, sem venda de produtos ou serviços e sem cadastro público.</p>
+          <h4>Conferência dos valores</h4>
+          <p>Saldos, rendimentos, faturas e projeções dependem dos lançamentos e podem conter estimativas. Confira sempre o valor oficial no seu banco antes de pagar ou decidir.</p>
+          <h4>Responsabilidade pela conta</h4>
+          <p>Mantenha e-mail e senha protegidos e faça backups periódicos. Não compartilhe a senha. O acesso pode ficar indisponível por manutenção ou falha dos serviços de hospedagem/Firebase.</p>
+          <h4>Alterações</h4>
+          <p>Estes termos curtos podem ser atualizados quando o funcionamento do site mudar. A data no topo indica a versão vigente.</p>
+        </section>
       </div>
     </div>
   </div>
@@ -728,6 +798,11 @@
       <p class="mt-4 text-center text-[11px] text-slate-400 leading-relaxed">
         Login protegido por Firebase Auth. Seus dados no Firestore só podem ser acessados pelo seu usuário autenticado.
       </p>
+      <nav class="mt-2 flex flex-wrap items-center justify-center gap-1" aria-label="Privacidade e termos">
+        <button type="button" class="legal-link text-xs" onclick="LegalEssencial.open('privacy')">Política de privacidade</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="legal-link text-xs" onclick="LegalEssencial.open('terms')">Termos de uso pessoal</button>
+      </nav>
     </div>
   </div>
 
@@ -808,6 +883,10 @@
             <span class="storage-text">Conectando à Nuvem...</span>
           </span>
         </div>
+        <nav class="flex flex-wrap gap-1" aria-label="Privacidade e termos">
+          <button type="button" class="legal-link text-[11px]" onclick="LegalEssencial.open('privacy')">Privacidade</button>
+          <button type="button" class="legal-link text-[11px]" onclick="LegalEssencial.open('terms')">Termos</button>
+        </nav>
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p id="sidebar-user-name" class="text-xs font-bold truncate">Usuário</p>
@@ -855,7 +934,7 @@
       </header>
 
       <!-- CONTEÚDO DAS ABAS -->
-      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6 pb-20 lg:pb-6">
+      <main id="conteudo-principal" tabindex="-1" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6 pb-20 lg:pb-6">
 
         <!-- =============================================================== -->
         <!-- ABA 1: VISÃO GERAL (DASHBOARD)                                   -->
@@ -1821,7 +1900,7 @@
       // SEM login real e SEM salvar nada na conta. Para publicar a versão
       // aprovada, mude para false (o código de produção continua abaixo).
       // =====================================================================
-      const PREVIEW_MODE = false; // PRODUÇÃO Firebase Auth (deploy gerado da prévia aprovada)
+      const PREVIEW_MODE = false; // PRODUÇÃO jurídico essencial (deploy da prévia aprovada)
 
       // =====================================================================
       // 1. CONFIGURAÇÃO DO FIREBASE (HARDCODED — PROJETO icaro-financeiro)
@@ -7857,5 +7936,51 @@ window.UIX = {
   setInterval(function(){ UIX.greet(); UIX.savMeter(); UIX.syncFab(); }, 4000);
 })();
 </script>
+
+  <script>
+    /* Prévia jurídico essencial: modal acessível, sem salvar dados. */
+    window.LegalEssencial = (function () {
+      var lastFocus = null;
+      function el(id){ return document.getElementById(id); }
+      function show(kind){
+        var privacy = kind !== 'terms';
+        el('legal-privacy').classList.toggle('hidden', !privacy);
+        el('legal-terms').classList.toggle('hidden', privacy);
+        el('legal-tab-privacy').setAttribute('aria-selected', privacy ? 'true' : 'false');
+        el('legal-tab-terms').setAttribute('aria-selected', privacy ? 'false' : 'true');
+        el('legal-tab-privacy').className = 'py-2.5 rounded-xl text-sm font-extrabold ' + (privacy ? 'bg-indigo-600 text-white' : 'border border-slate-200 dark:border-slate-700');
+        el('legal-tab-terms').className = 'py-2.5 rounded-xl text-sm font-extrabold ' + (!privacy ? 'bg-indigo-600 text-white' : 'border border-slate-200 dark:border-slate-700');
+        el('legal-title').textContent = privacy ? 'Política de privacidade' : 'Termos de uso pessoal';
+      }
+      function open(kind){
+        lastFocus = document.activeElement;
+        show(kind);
+        el('legal-modal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        el('legal-close-btn').focus();
+      }
+      function close(){
+        el('legal-modal').classList.add('hidden');
+        document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      document.addEventListener('keydown', function(ev){
+        var modal = el('legal-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (ev.key === 'Escape') { ev.preventDefault(); close(); return; }
+        if (ev.key !== 'Tab') return;
+        var focusable = Array.prototype.slice.call(modal.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'))
+          .filter(function(n){ return !n.disabled && n.offsetParent !== null; });
+        if (!focusable.length) return;
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      });
+      document.addEventListener('click', function(ev){
+        if (ev.target && ev.target.id === 'legal-modal') close();
+      });
+      return { open: open, close: close, show: show };
+    })();
+  </script>
 </body>
 </html>
